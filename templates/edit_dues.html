@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Total Dues</title>
+</head>
+<body>
+    <h2>Edit Dues for Roll No: {{ roll_no }} ({{ class_name }}-{{ section }})</h2>
+    <form method="POST">
+        <!-- Only Total Dues is editable -->
+        <label>Total Dues:</label>
+        <input type="number" name="total_dues" step="0.01" value="{{ total_dues }}" required>
+        <br><br>
+        <input type="submit" value="Update Dues">
+    </form>
+    <br>
+    <a href="{{ url_for('dues_report') }}">Back to Dues Report</a>
+</body>
+</html>

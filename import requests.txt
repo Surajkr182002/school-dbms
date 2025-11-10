@@ -1,0 +1,109 @@
+import requests
+import json
+from fpdf import FPDF
+from io import BytesIO
+
+# -------------------------------------------
+# STEP 1: Fill these variables
+# -------------------------------------------
+
+ACCESS_TOKEN = 'YOUR_ACCESS_TOKEN_HERE'  
+# (Put your OAuth2 access token here)
+
+ALBUM_TITLE = 'ALBUM_NAME_HERE'  
+# (Put the album name which contains only that person's photos)
+# Example: 'Rohit Sharma'
+
+# -------------------------------------------
+# STEP 2: Function to get Album ID
+# -------------------------------------------
+
+def get_album_id(access_token, album_title):
+    url = "https://photoslibrary.googleapis.com/v1/albums"
+    headers = {"Authorization": f"Bearer {access_token}"}
+    response = requests.get(url, headers=headers)
+
+    if response.status_code != 200:
+        print("Failed to list albums:", response.json())
+        return None
+
+    albums = response.json().get('albums', [])
+    for album in albums:
+        if album['title'] == album_title:
+            return album['id']
+
+    print("Album not found")
+    return None
+
+# -------------------------------------------
+# STEP 3: Function to list all photos inside album
+# -------------------------------------------
+
+def list_photos_in_album(album_id, access_token):
+    url = "https://photoslibrary.googleapis.com/v1/mediaItems:search"
+    headers = {"Authorization": f"Bearer {access_token}"}
+    data = {"albumId": album_id, "pageSize": 50}  # You can increase pageSize if needed
+    response = requests.post(url, headers=headers, data=json.dumps(data))
+
+    if response.status_code != 200:
+        print("Failed to list media items:", response.json())
+        return []
+
+    media_items = response.json().get('mediaItems', [])
+    return media_items
+
+# -------------------------------------------
+# STEP 4: Function to download image from URL
+# -------------------------------------------
+
+def download_image(image_url):
+    response = requests.get(image_url)
+    if response.status_code != 200:
+        print("Failed to download image:", response.status_code)
+        return None
+    return BytesIO(response.content)
+
+# -------------------------------------------
+# STEP 5: Function to create PDF from images
+# -------------------------------------------
+
+def save_images_to_pdf(image_bytes_list, output_pdf):
+    pdf = FPDF()
+
+    for image_bytes in image_bytes_list:
+        pdf.add_page()
+        # Save image as temporary file
+        with open("temp_image.jpg", "wb") as f:
+            f.write(image_bytes.getbuffer())
+        pdf.image("temp_image.jpg", x=10, y=10, w=180)
+    
+    pdf.output(output_pdf)
+    print(f"Saved PDF as {output_pdf}")
+
+# -------------------------------------------
+# STEP 6: Main Execution
+# -------------------------------------------
+
+# 1️⃣ Get Album ID
+album_id = get_album_id(ACCESS_TOKEN, ALBUM_TITLE)
+
+if album_id:
+    # 2️⃣ Get list of photos in that album
+    media_items = list_photos_in_album(album_id, ACCESS_TOKEN)
+    image_bytes_list = []
+
+    for item in media_items:
+        base_url = item['baseUrl']
+        full_resolution_url = f"{base_url}=d"  # Download full quality
+        print("Downloading:", item['filename'])
+        image_bytes = download_image(full_resolution_url)
+        if image_bytes:
+            image_bytes_list.append(image_bytes)
+
+    # 3️⃣ Save all images to PDF
+    if image_bytes_list:
+        save_images_to_pdf(image_bytes_list, "person_photos.pdf")
+    else:
+        print("No images downloaded.")
+else:
+    print("Album not found.")

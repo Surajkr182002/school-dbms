@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+<head><title>Staff Attendance</title></head>
+<body>
+    <!-- HEADER START -->
+<div style="text-align:center; margin-bottom:20px;">
+    <img src="{{ url_for('static', filename='SchoolLogo.png') }}" alt="School Logo" style="height:80px;">
+    <h1>Krishna International Public School</h1>
+    <p>Kalinagar, Court Area, Jehanabad, Phone: 7050882134, 8210426609</p>
+</div>
+<!-- HEADER END -->
+    <div style="margin-bottom:20px;">
+        <a href="/">Students</a> |
+        <a href="/fees">Fees</a> |
+        <a href="/student_attendance">Student Attendance</a> |
+        <a href="/staff">Staff</a> |
+        <a href="/staff_attendance">Staff Attendance</a>
+        <a href="/dues_report">Dues Report</a> |
+    </div>
+    <h1>Mark Staff Attendance</h1>
+    <form method="POST">
+        Staff:
+        <select name="staff_id" required>
+            {% for id, name in staff %}
+            <option value="{{ id }}">{{ name }}</option>
+            {% endfor %}
+        </select><br>
+        Date: <input type="date" name="attendance_date" required><br>
+        Status: <select name="status" required>
+            <option value="present">Present</option>
+            <option value="absent">Absent</option>
+            <option value="leave">Leave</option>
+        </select><br>
+        <input type="submit" value="Submit">
+    </form>
+
+    <h2>Staff Attendance Records</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Record ID</th><th>Staff</th><th>Date</th><th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for record in attendance %}
+            <tr>
+                <td>{{ record[0] }}</td>
+                <td>{{ record[1] }}</td>
+                <td>{{ record[2] }}</td>
+                <td>{{ record[3] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <a href="/">Back to Students</a>
+</body>
+</html>

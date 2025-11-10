@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dues Report - Krishna International Public School</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        table { border-collapse: collapse; margin-bottom: 30px; }
+        th, td { border: 1px solid #444; padding: 8px 12px; text-align: left; }
+        th { background-color: #eee; }
+        h3 { margin-top: 36px; }
+    </style>
+</head>
+<body>
+<!-- HEADER START -->
+<div style="text-align:center; margin-bottom:20px;">
+    <img src="{{ url_for('static', filename='SchoolLogo.png') }}" alt="School Logo" style="height:80px;">
+    <h1>Krishna International Public School</h1>
+    <p>Kalinagar, Court Area, Jehanabad, Phone: 7050882134, 8210426609</p>
+
+    <div style="font-size:17px;margin:7px 0;text-align:center;">
+        <b>Session:</b> {{ latest_session }}<br>
+        <b>Fee Updated Till:</b> 
+        {% if updated_months %}
+            {{ updated_months|join(', ') }}
+        {% else %}
+            N/A
+        {% endif %}
+    </div>
+
+    <div style="font-size:18px; margin: 10px 0;text-align:center;">
+        <b>Overall School Dues: ₹{{ overall_total|inr_format }}</b>
+    </div>
+</div>
+<!-- HEADER END -->
+
+<!-- Navigation bar for all pages -->
+<div style="margin-bottom:20px;">
+    <a href="/">Students</a> |
+    <a href="/fees">Fees</a> |
+    <a href="/student_attendance">Student Attendance</a> |
+    <a href="/staff">Staff</a> |
+    <a href="/staff_attendance">Staff Attendance</a> |
+    <a href="/dues_report">Dues Report</a>
+</div>
+
+<!-- Search Form with Dropdowns -->
+<form method="GET" action="{{ url_for('dues_report') }}" style="margin-bottom:20px;">
+    <label>Class:</label>
+    <select name="class">
+        <option value="">-- Select --</option>
+        {% for c in ['Play Group','Nursery','LKG','UKG','I','II','III','IV','V','VI','VII','VIII','IX','X'] %}
+            <option value="{{ c }}" {% if request.args.get('class') == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+    </select>
+    <label>Section:</label>
+    <select name="section">
+        <option value="">-- Select --</option>
+        {% for s in ['A','B','C','D','E'] %}
+            <option value="{{ s }}" {% if request.args.get('section') == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+    </select>
+    <label>Roll No:</label>
+    <input type="text" name="roll_no" value="{{ request.args.get('roll_no', '') }}">
+    <label>Name:</label>
+    <input type="text" name="name" value="{{ request.args.get('name', '') }}">
+    <input type="submit" value="Search">
+    <input type="submit" name="clear" value="Clear">
+</form>
+
+{% for class_sec, students in classwise.items() %}
+<h3>Class & Section: {{class_sec}}</h3>
+<table>
+  <tr>
+    <th>Roll No</th>
+    <th>Name</th>
+    <th>Dues</th>
+    <th>Edit</th>
+  </tr>
+  {% for stud in students %}
+  <tr>
+    <td>{{ stud.roll_no }}</td>
+    <td>{{ stud.name }}</td>
+    <td>₹ {{ stud.dues|inr_format }}</td>
+    <td>
+      <a href="{{ url_for('edit_dues', class_name=class_sec.split('-')[0], section=class_sec.split('-')[1], roll_no=stud.roll_no) }}">
+        Edit Dues
+      </a>
+    </td>
+  </tr>
+  {% endfor %}
+  <tr>
+    <td colspan="3" style="text-align:right;"><strong>Total Dues for {{class_sec}}</strong></td>
+    <td><strong>₹{{ class_totals[class_sec]|inr_format }}</strong></td>
+  </tr>
+</table>
+{% endfor %}
+
+<hr>
+<h3>Overall Total Dues: ₹{{ overall_total|inr_format }}</h3>
+</body>
+</html>

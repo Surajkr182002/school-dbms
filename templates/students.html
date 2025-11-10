@@ -1,0 +1,127 @@
+<!doctype html>
+<html>
+<head>
+    <title>Students</title>
+</head>
+<body>
+    <!-- HEADER START -->
+<div style="text-align:center; margin-bottom:20px;">
+    <img src="{{ url_for('static', filename='SchoolLogo.png') }}" alt="School Logo" style="height:80px;">
+    <h1>Krishna International Public School</h1>
+    <p>Kalinagar, Court Area, Jehanabad, Phone: 7050882134, 8210426609</p>
+</div>
+<!-- HEADER END -->
+    <!-- Navigation bar for all pages -->
+    <div style="margin-bottom:20px;">
+        <a href="/">Students</a> |
+        <a href="/fees">Fees</a> |
+        <a href="/student_attendance">Student Attendance</a> |
+        <a href="/staff">Staff</a> |
+        <a href="/staff_attendance">Staff Attendance</a>
+        <a href="/dues_report">Dues Report</a> |
+    </div>
+
+    <h1>Add New Student</h1>
+    <form method="POST">
+    Class:
+    <select name="class" required>
+        <option value="Play Group">Play Group</option>
+        <option value="Nursery">Nursery</option>
+        <option value="LKG">LKG</option>
+        <option value="UKG">UKG</option>
+        <option value="I">I</option>
+        <option value="II">II</option>
+        <option value="III">III</option>
+        <option value="IV">IV</option>
+        <option value="V">V</option>
+        <option value="VI">VI</option>
+        <option value="VII">VII</option>
+        <option value="VIII">VIII</option>
+        <option value="IX">IX</option>
+        <option value="X">X</option>
+    </select><br>
+
+    Section:
+    <select name="section" required>
+        <option value="A">A</option>
+        <option value="B">B</option>
+        <option value="C">C</option>
+        <option value="D">D</option>
+        <option value="E">E</option>
+    </select><br>
+
+    Roll No: <input type="text" name="roll_no" required><br>
+
+    Name: <input type="text" name="name" required><br>
+
+    Admission No: <input type="text" name="admission_no"><br>
+
+    Father's Name: <input type="text" name="fathers_name"><br>
+
+    Mother's Name: <input type="text" name="mothers_name"><br>
+
+    Date of Birth: <input type="date" name="date_of_birth"><br>
+
+    Mobile No:
+    <input type="text" name="mobile_no" required>
+    <br>
+    Alternate Mobile No:
+    <input type="text" name="alternate_mobile_no">
+    <br>
+
+    Address: <input type="text" name="address"><br>
+
+    Blood Group:
+    <select name="blood_group">
+        <option value="A+">A+</option>
+        <option value="A-">A-</option>
+        <option value="B+">B+</option>
+        <option value="B-">B-</option>
+        <option value="AB+">AB+</option>
+        <option value="AB-">AB-</option>
+        <option value="O+">O+</option>
+        <option value="O-">O-</option>
+        <option value="Under Surveillance">Under Surveillance</option>
+    </select><br>
+
+    House:
+    <select name="house">
+        <option value="Atharva Veda">Atharva Veda</option>
+        <option value="Rig Veda">Rig Veda</option>
+        <option value="Sam Veda">Sam Veda</option>
+        <option value="Yajur Veda">Yajur Veda</option>
+    </select><br>
+
+    Gender:
+    <select name="gender">
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+        <option value="Other">Other</option>
+    </select><br>
+
+    Admission Date: <input type="date" name="admission_date"><br>
+
+    Religion:
+    <select name="religion">
+        <option value="Hindu">Hindu</option>
+        <option value="Muslim">Muslim</option>
+        <option value="Christian">Christian</option>
+        <option value="Sikh">Sikh</option>
+        <option value="Buddhist">Buddhist</option>
+        <option value="Jain">Jain</option>
+        <option value="Other">Other</option>
+    </select><br>
+
+    Social Category:
+    <select name="social_category">
+        <option value="General">General</option>
+        <option value="OBC">OBC</option>
+        <option value="SC">SC</option>
+        <option value="ST">ST</option>
+        <option value="EWS">EWS</option>
+        <option value="Other">Other</option>
+        <option value="Don't Know">Don't Know</option>
+    </select><br>
+
+    <input type="submit" value="Add Student">
+</form>

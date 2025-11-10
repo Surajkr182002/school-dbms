@@ -1,0 +1,56 @@
+<!doctype html>
+<html>
+<head><title>Staff</title></head>
+<body>
+    <!-- HEADER START -->
+<div style="text-align:center; margin-bottom:20px;">
+    <img src="{{ url_for('static', filename='SchoolLogo.png') }}" alt="School Logo" style="height:80px;">
+    <h1>Krishna International Public School</h1>
+    <p>Kalinagar, Court Area, Jehanabad, Phone: 7050882134, 8210426609</p>
+</div>
+<!-- HEADER END -->
+    <div style="margin-bottom:20px;">
+        <a href="/">Students</a> |
+        <a href="/fees">Fees</a> |
+        <a href="/student_attendance">Student Attendance</a> |
+        <a href="/staff">Staff</a> |
+        <a href="/staff_attendance">Staff Attendance</a>
+        <a href="/dues_report">Dues Report</a> |
+    </div>
+    <h1>Add Staff Member</h1>
+    <form method="POST">
+        Name: <input type="text" name="name" required><br>
+        Designation: <input type="text" name="designation"><br>
+        Mobile No: <input type="text" name="mobile_no"><br>
+        Address: <input type="text" name="address"><br>
+        Date of Joining: <input type="date" name="date_of_joining"><br>
+        Department: <input type="text" name="department"><br>
+        Gender: <input type="text" name="gender"><br>
+        <input type="submit" value="Add Staff">
+    </form>
+
+    <h2>Staff List</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>ID</th><th>Name</th><th>Designation</th><th>Mobile</th><th>Address</th><th>Date of Joining</th><th>Department</th><th>Gender</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in staff %}
+            <tr>
+                <td>{{ s[0] }}</td>
+                <td>{{ s[1] }}</td>
+                <td>{{ s[2] }}</td>
+                <td>{{ s[3] }}</td>
+                <td>{{ s[4] }}</td>
+                <td>{{ s[5] }}</td>
+                <td>{{ s[6] }}</td>
+                <td>{{ s[7] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <a href="/">Back to Students</a>
+</body>
+</html>

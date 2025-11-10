@@ -1,0 +1,331 @@
+<!doctype html>
+<html>
+<head>
+    <title>Fee Payment</title>
+    <script>
+        const classFees = {
+            "Play Group": 900, "Nursery": 950, "LKG": 1000, "UKG": 1050,
+            "I": 1250, "II": 1300, "III": 1350, "IV": 1400, "V": 1500,
+            "VI": 1650, "VII": 1800, "VIII": 2100, "IX": 2400, "X": 2700
+        };
+
+        let addedFees = [];
+
+        function setMonthlyFee() {
+        const selectedClass = document.getElementById("class_input").value;
+        const selectedMonth = document.getElementById("month_select").value;
+        if (selectedMonth === "Blank") {
+            document.getElementById("monthly_fee").value = 0;
+        } else {
+            document.getElementById("monthly_fee").value = classFees[selectedClass] || 0;
+        }
+        calculateTotals();
+        autoFillStudentName();
+    }
+
+        function addOtherFeeRow() {
+            const feeType = document.getElementById("other_fee_type").value;
+            let finalType = feeType;
+            if(feeType === "other") {
+                finalType = prompt("Enter fee name:");
+            }
+            const amount = parseFloat(prompt(`Enter amount for ${finalType}:`)) || 0;
+            const discount = parseFloat(prompt(`Any discount for ${finalType} fee? (Enter 0 if none)`)) || 0;
+            if (finalType && amount > 0) {
+                addedFees.push({type: finalType, amount, discount});
+            }
+            renderOtherFees();
+            calculateTotals();
+        }
+
+        function renderOtherFees() {
+            const container = document.getElementById("other_fees_container");
+            container.innerHTML = '';
+            addedFees.forEach((fee, idx) => {
+                container.innerHTML += `<div>Other Fee: ${fee.type}, Amount: <input type="number" value="${fee.amount}" disabled style="width:70px;"> Discount: <input type="number" value="${fee.discount}" disabled style="width:70px;">
+                <button type="button" onclick="removeOtherFee(${idx})">Remove</button>
+                </div>`;
+            });
+        }
+
+        function removeOtherFee(idx) {
+            addedFees.splice(idx, 1);
+            renderOtherFees();
+            calculateTotals();
+        }
+
+        function calculateTotals() {
+            const monthlyFee = parseFloat(document.getElementById("monthly_fee").value) || 0;
+            const monthlyDiscount = parseFloat(document.getElementById("monthly_discount").value) || 0;
+            const backDues = parseFloat(document.getElementById("back_dues").value) || 0;
+            let total = monthlyFee + backDues;
+            addedFees.forEach(fee => { total += fee.amount; });
+            document.getElementById("total_amount").value = total.toFixed(2);
+
+            const totalDiscountField = document.getElementById("total_discount");
+            let totalDiscount;
+            if(totalDiscountField.readOnly) {
+                totalDiscount = monthlyDiscount;
+                addedFees.forEach(fee => { totalDiscount += fee.discount; });
+                totalDiscountField.value = totalDiscount.toFixed(2);
+            } else {
+                totalDiscount = parseFloat(totalDiscountField.value) || 0;
+            }
+
+            const finalAmount = total - totalDiscount;
+            document.getElementById("final_amount").value = finalAmount.toFixed(2);
+            const paidAmount = parseFloat(document.getElementById("paid_amount").value) || 0;
+            document.getElementById("balance_amount").value = (finalAmount - paidAmount).toFixed(2);
+        }
+
+        function autoFillStudentName() {
+            var cls = document.getElementById("class_input").value;
+            var sec = document.getElementById("section_input").value;
+            var roll = document.getElementById("roll_no_input").value;
+            if (cls && sec && roll) {
+                fetch('/get_student_name', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ class: cls, section: sec, roll_no: roll })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById("student_name_input").value = data.student_name || "";
+                });
+            } else {
+                document.getElementById("student_name_input").value = "";
+            }
+        }
+
+        function updateSession() {
+            const dateStr = document.getElementById("fee_date_hidden").value;
+            if (!dateStr) return;
+            const date = new Date(dateStr);
+            const year = date.getFullYear();
+            const month = date.getMonth() + 1;
+            let session;
+            if (month >= 4) { session = year + "-" + String(year + 1).slice(-2); }
+            else { session = (year - 1) + "-" + String(year).slice(-2); }
+            document.getElementById("session_input").value = session;
+        }
+
+        function formatDateToDDMMYYYY(dateStr) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-');
+            return `${parts[2]}-${parts[1]}-${parts[0]}`;
+        }
+
+        function updateDateDisplay() {
+            const hiddenInput = document.getElementById("fee_date_hidden");
+            const displayInput = document.getElementById("fee_date_display");
+            if (hiddenInput && displayInput) {
+                displayInput.value = formatDateToDDMMYYYY(hiddenInput.value);
+            }
+        }
+
+        function handleDateClick() {
+            const hiddenInput = document.getElementById("fee_date_hidden");
+            hiddenInput.click();
+        }
+
+        function handleDateChange() {
+            updateDateDisplay();
+            updateSession();
+        }
+
+        function autoFillBackDues() {
+        var cls = document.getElementById("class_input").value;
+        var sec = document.getElementById("section_input").value;
+        var roll = document.getElementById("roll_no_input").value;
+        if (cls && sec && roll) {
+            fetch('/get_dues_amount', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ class: cls, section: sec, roll_no: roll })
+            })
+            .then(response => response.json())
+            .then(data => {
+        document.getElementById("back_dues").value = data.back_dues || 0;
+        const monthSelect = document.getElementById('month_select');
+        if (data.bill_generated_this_month) {
+            monthSelect.value = "blank"; // Use the value attribute, not the display text
+            document.getElementById("monthly_fee").value = 0; // Also reset the fee
+            calculateTotals();
+        } else {
+            // Auto select current month
+            const months = ["April","May","June","July","August","September","October","November","December","January","February","March"];
+            const today = new Date();
+            monthSelect.value = months[today.getMonth()];
+        }
+        calculateTotals();
+    });
+        } else {
+            document.getElementById("back_dues").value = 0;
+        }
+    }
+
+
+        function showTimeNow() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, "0");
+            const mm = String(now.getMinutes()).padStart(2, "0");
+            const ss = String(now.getSeconds()).padStart(2, "0");
+            document.getElementById("time_now").textContent = `${hh}:${mm}:${ss}`;
+            setTimeout(showTimeNow, 1000);
+        }
+
+        function toggleEdit(fieldId, isChecked) {
+            document.getElementById(fieldId).readOnly = !isChecked;
+            calculateTotals();
+        }
+
+window.onload = function() {
+    updateDateDisplay();
+    updateSession();
+    showTimeNow();
+
+    const months = ["January","February","March","April","May","June",
+        "July","August","September","October","November","December"];
+    const today = new Date();
+    const currentMonth = months[today.getMonth()];
+    const monthSelect = document.getElementById('month_select');
+    if (monthSelect) {
+        monthSelect.value = currentMonth;
+        monthSelect.addEventListener('change', function() {
+            if (this.value === "Blank") {
+                document.getElementById("monthly_fee").value = 0;
+            } else {
+                setMonthlyFee();
+            }
+            calculateTotals();
+        });
+    }
+    document.getElementById('back_dues').readOnly = true;
+    document.getElementById('total_discount').readOnly = true;
+}
+    </script>
+</head>
+<body>
+    <div style="text-align:center; margin-bottom:20px;">
+        <img src="{{ url_for('static', filename='SchoolLogo.png') }}" alt="School Logo" style="height:80px;">
+        <h1>Krishna International Public School</h1>
+        <p>Kalinagar, Court Area, Jehanabad, Phone: 7050882134, 8210426609</p>
+        <div>
+            <b>Current Time:</b> <span id="time_now"></span>
+        </div>
+    </div>
+    <div style="text-align:center; margin-bottom:20px;">
+        <a href="/">Students</a> |
+        <a href="/fees">Fees</a> |
+        <a href="/student_attendance">Student Attendance</a> |
+        <a href="/staff">Staff</a> |
+        <a href="/staff_attendance">Staff Attendance</a> |
+        <a href="/dues_report">Dues Report</a>
+    </div>
+
+    <h2>Fee Payment</h2>
+    <form method="POST" oninput="calculateTotals()">
+
+        <label>S.No (Bill Number):</label>
+        <input type="number" name="bill_no" value="{{ bill_no }}" readonly><br><br>
+        
+        <div style="display:flex; gap:15px; margin-bottom:15px; max-width:600px;">
+            <div style="flex:1;">
+                <label>Date (DD-MM-YYYY):</label>
+                <input type="date" id="fee_date_hidden" name="fee_date" value="{{ today }}" required onchange="handleDateChange()" style="display:none;">
+                <input type="text" id="fee_date_display" onclick="handleDateClick()" readonly placeholder="DD-MM-YYYY" style="width:100%; padding:6px; border:1px solid #ccc; border-radius:4px; cursor:pointer; background-color:white;">
+            </div>
+            <div style="flex:1;">
+                <label>Session:</label>
+                <input type="text" id="session_input" name="session" readonly required style="width:100%;">
+            </div>
+        </div>
+
+        Class:
+        <select id="class_input" name="class" required onchange="setMonthlyFee();autoFillBackDues();">
+            <option value="">--Select--</option>
+            <option>Play Group</option><option>Nursery</option><option>LKG</option>
+            <option>UKG</option><option>I</option><option>II</option>
+            <option>III</option><option>IV</option><option>V</option>
+            <option>VI</option><option>VII</option><option>VIII</option>
+            <option>IX</option><option>X</option>
+        </select>
+        Section:
+        <select id="section_input" name="section" required onchange="autoFillStudentName();autoFillBackDues();">
+            <option value="">--Select--</option>
+            <option>A</option><option>B</option><option>C</option><option>D</option><option>E</option>
+        </select>
+        Roll No:
+        <input type="text" id="roll_no_input" name="roll_no" required oninput="autoFillStudentName();autoFillBackDues();">
+        <br><br>
+
+        <div style="display:flex; gap:15px; margin-bottom:15px; max-width:700px;">
+            <div style="flex:3;">
+                <label>Student Name:</label>
+                <input type="text" id="student_name_input" name="student_name" required readonly style="width:100%;">
+            </div>
+            <div style="flex:1;">
+                <label>Month:</label>
+                <select name="month" id="month_select" required style="width:100%;">
+                    <option value="Blank">Blank</option>
+                    <option value="April">April</option>
+                    <option value="May">May</option>
+                    <option value="June">June</option>
+                    <option value="July">July</option>
+                    <option value="August">August</option>
+                    <option value="September">September</option>
+                    <option value="October">October</option>
+                    <option value="November">November</option>
+                    <option value="December">December</option>
+                    <option value="January">January</option>
+                    <option value="February">February</option>
+                    <option value="March">March</option>
+                </select>
+            </div>
+        </div>
+
+        Monthly Fee: 
+        <input type="number" id="monthly_fee" name="monthly_fee" readonly>
+        Discount: <input type="number" id="monthly_discount" name="monthly_discount" value="0" step="0.01"><br><br>
+        <div id="other_fees_container"></div>
+        Need other fee? 
+        <select id="other_fee_type">
+            <option value="admission fee">Admission Fee</option>
+            <option value="registration fee">Registration Fee</option>
+            <option value="hostel charge">Hostel Charge</option>
+            <option value="caution money">Caution Money</option>
+            <option value="transport charge">Transport Charge</option>
+            <option value="session fee">Session Fee</option>
+            <option value="computer fee">Computer Fee</option>
+            <option value="miscellaneous">Miscellaneous</option>
+            <option value="other">Other</option>
+        </select>
+        <button type="button" onclick="addOtherFeeRow()">Add Fee</button><br><br>
+
+        Back Dues:
+        <input type="number" id="back_dues" name="back_dues" value="{{ back_dues }}" step="0.01" readonly>
+        <input type="checkbox" id="edit_bd" onclick="toggleEdit('back_dues', this.checked)">
+        <label for="edit_bd" style="font-size:12px;">Edit?</label><br><br>
+
+        <hr>
+        <b>Total Amount:</b>
+        <input type="number" id="total_amount" name="total_amount" readonly><br>
+
+        <b>Total Discount:</b>
+        <input type="number" id="total_discount" name="total_discount" value="0" step="0.01" readonly>
+        <input type="checkbox" id="edit_td" onclick="toggleEdit('total_discount', this.checked)">
+        <label for="edit_td" style="font-size:12px;">Edit?</label>
+        <br>
+
+        <b>Final Amount:</b>
+        <input type="number" id="final_amount" name="final_amount" readonly><br>
+        Paid Amount:
+        <input type="number" id="paid_amount" name="paid_amount" value="0" step="0.01" oninput="calculateTotals()"><br>
+        <b>Balance Amount:</b>
+        <input type="number" id="balance_amount" name="balance_amount" readonly><br>
+
+        <br>
+        <input type="submit" value="Submit Payment">
+    </form>
+</body>
+</html>
